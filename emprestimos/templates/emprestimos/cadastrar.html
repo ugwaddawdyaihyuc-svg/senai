@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{% if edicao %}Editar{% else %}Cadastrar{% endif %} Empréstimo de EPI</h2>
+<form method="post" id="emprestimo-form">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+  {% endif %}
+  <div class="mb-3">
+    {{ form.colaborador.label_tag }}
+    {{ form.colaborador }}
+  </div>
+  <div class="mb-3">
+    {{ form.equipamento.label_tag }}
+    {{ form.equipamento }}
+  </div>
+  <div class="mb-3">
+    {{ form.data_prevista_devolucao.label_tag }}
+    {{ form.data_prevista_devolucao }}
+  </div>
+  {# Campo status removido do cadastro #}
+  {% if edicao %}
+  <div id="devolucao-campos" style="display:none;">
+    <div class="mb-3">
+      {{ form.data_devolucao.label_tag }}
+      {{ form.data_devolucao }}
+    </div>
+    <div class="mb-3">
+      {{ form.observacao.label_tag }}
+      {{ form.observacao }}
+    </div>
+  </div>
+  {% endif %}
+  <button type="submit" class="btn btn-primary">{% if edicao %}Salvar{% else %}Cadastrar{% endif %}</button>
+</form>
+
+<script>
+{% if edicao %}
+function toggleDevolucaoCampos() {
+  var status = document.getElementById('id_status').value;
+  var campos = document.getElementById('devolucao-campos');
+  if (["devolvido", "danificado", "perdido"].includes(status)) {
+    campos.style.display = 'block';
+  } else {
+    campos.style.display = 'none';
+  }
+}
+document.getElementById('id_status').addEventListener('change', toggleDevolucaoCampos);
+window.onload = toggleDevolucaoCampos;
+{% endif %}
+</script>
+{% endblock %}

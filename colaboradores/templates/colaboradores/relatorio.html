@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Relatório de EPIs por Colaborador</h2>
+<form method="get" class="mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label mb-0">Colaborador</label>
+      <input type="text" name="q" class="form-control" placeholder="Nome do colaborador" value="{{ filtros.q }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label mb-0">Produto</label>
+      <select name="produto" class="form-select">
+        <option value="">Todos</option>
+        {% for prod in produtos %}
+          <option value="{{ prod.nome }}" {% if filtros.produto == prod.nome %}selected{% endif %}>{{ prod.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label mb-0">Status</label>
+      <select name="status" class="form-select">
+        <option value="">Todos</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filtros.status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label mb-0">Data início</label>
+      <input type="date" name="data_ini" class="form-control" value="{{ filtros.data_ini }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label mb-0">Data fim</label>
+      <input type="date" name="data_fim" class="form-control" value="{{ filtros.data_fim }}">
+    </div>
+    <div class="col-md-12 mt-2">
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+    </div>
+  </div>
+</form>
+<form id="renovarPrazoForm" method="post" style="display:none;"></form>
+{% if resultados %}
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Colaborador</th>
+      <th>Equipamento</th>
+      <th>Data do Empréstimo</th>
+      <th>Data Prevista Devolução</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in resultados %}
+    <tr>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Nome completo" data-bs-content="{{ item.colaborador }}">
+          {% if item.colaborador|length > 25 %}
+            {{ item.colaborador|slice:":25" }}...
+          {% else %}
+            {{ item.colaborador }}
+          {% endif %}
+        </a>
+      </td>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Equipamento completo" data-bs-content="{{ item.equipamento }}">
+          {% if item.equipamento|length > 25 %}
+            {{ item.equipamento|slice:":25" }}...
+          {% else %}
+            {{ item.equipamento }}
+          {% endif %}
+        </a>
+      </td>
+  <td>{% if item.data_emprestimo %}{{ item.data_emprestimo }}{% endif %}</td>
+  <td>{% if item.data_prevista_devolucao %}{{ item.data_prevista_devolucao }}{% endif %}</td>
+  <td>{{ item.status }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    popoverTriggerList.forEach(function (popoverTriggerEl) {
+      new bootstrap.Popover(popoverTriggerEl);
+    });
+  });
+</script>
+{% elif resultados is not none %}
+<div class="alert alert-info">Nenhum resultado encontrado.</div>
+{% endif %}
+{% endblock %}
+

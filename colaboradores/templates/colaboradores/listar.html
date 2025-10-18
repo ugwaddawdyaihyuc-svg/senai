@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Lista de Colaboradores</h2>
+  <a href="{% url 'colaboradores:cadastrar' %}" class="btn btn-success">Cadastrar Novo</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Cargo</th>
+            <th>Setor</th>
+            <th>Telefone</th>
+            <th>Email</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for colaborador in colaboradores %}
+        <tr>
+                        <td>
+                            <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Nome completo" data-bs-content="{{ colaborador.nome }}">
+                                {% if colaborador.nome|length > 25 %}
+                                    {{ colaborador.nome|slice:":25" }}...
+                                {% else %}
+                                    {{ colaborador.nome }}
+                                {% endif %}
+                            </a>
+                        </td>
+                        <td>
+                            {% if colaborador.cpf %}
+                                {{ colaborador.cpf|slice:':3' }}.{{ colaborador.cpf|slice:'3:6' }}.{{ colaborador.cpf|slice:'6:9' }}-{{ colaborador.cpf|slice:'9:11' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ colaborador.cargo }}</td>
+                        <td>{{ colaborador.setor }}</td>
+                        <td>
+                            {% if colaborador.telefone %}
+                                ({{ colaborador.telefone|slice:':2' }}) {{ colaborador.telefone|slice:'2:7' }}-{{ colaborador.telefone|slice:'7:11' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ colaborador.email }}</td>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+        popoverTriggerList.forEach(function (popoverTriggerEl) {
+            new bootstrap.Popover(popoverTriggerEl);
+        });
+    });
+</script>
+            <td>
+                <a href="{% url 'colaboradores:editar' colaborador.id %}" class="btn btn-sm btn-primary">Editar</a>
+                <a href="{% url 'colaboradores:excluir' colaborador.id %}" class="btn btn-sm btn-danger ms-1">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Nenhum colaborador cadastrado.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

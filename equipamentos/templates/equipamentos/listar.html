@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Lista de Equipamentos</h2>
+  <a href="{% url 'equipamentos:cadastrar' %}" class="btn btn-success">Cadastrar Novo</a>
+</div>
+<table class="table table-striped">
+  <thead>
+    <tr>
+  <th>Nome</th>
+  <th>Descrição</th>
+  <th>Quantidade</th>
+  <th>Status</th>
+  <th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in equipamentos_status %}
+    <tr>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Nome completo" data-bs-content="{{ item.equipamento.nome }}">
+          {% if item.equipamento.nome|length > 25 %}
+            {{ item.equipamento.nome|slice:":25" }}...
+          {% else %}
+            {{ item.equipamento.nome }}
+          {% endif %}
+        </a>
+      </td>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Descrição completa" data-bs-content="{{ item.equipamento.descricao }}">
+          {% if item.equipamento.descricao and item.equipamento.descricao|length > 40 %}
+            {{ item.equipamento.descricao|slice:":40" }}...
+          {% else %}
+            {{ item.equipamento.descricao }}
+          {% endif %}
+        </a>
+      </td>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    popoverTriggerList.forEach(function (popoverTriggerEl) {
+      new bootstrap.Popover(popoverTriggerEl);
+    });
+  });
+</script>
+  <td>{{ item.equipamento.quantidade_total }}</td>
+      <td>{{ item.status }}</td>
+      <td>
+        <a href="{% url 'equipamentos:editar' item.equipamento.id %}" class="btn btn-sm btn-primary">Editar</a>
+        <button type="button" class="btn btn-sm btn-danger ms-1" data-bs-toggle="modal" data-bs-target="#modalExcluir{{ item.equipamento.id }}">Excluir</button>
+        <!-- Modal -->
+        <div class="modal fade" id="modalExcluir{{ item.equipamento.id }}" tabindex="-1" aria-labelledby="modalExcluirLabel{{ item.equipamento.id }}" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="modalExcluirLabel{{ item.equipamento.id }}">Confirmar Exclusão</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                Tem certeza que deseja excluir o equipamento <strong>{{ item.equipamento.nome }}</strong>?
+              </div>
+              <div class="modal-footer">
+                <form method="post" action="{% url 'equipamentos:excluir' item.equipamento.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger">Sim, excluir</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="4">Nenhum equipamento cadastrado.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Confirmar Exclusão</h2>
+<div class="alert alert-warning">Tem certeza que deseja excluir o colaborador <strong>{{ colaborador.nome }}</strong>?</div>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sim, excluir</button>
+    <a href="{% url 'colaboradores:listar' %}" class="btn btn-secondary ms-2">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Lista de Equipamentos</title>
+</head>
+<body>
+    <h1>Equipamentos Cadastrados</h1>
+    <a href="{% url 'cadastrar_equipamento' %}">Cadastrar Novo Equipamento</a>
+    <ul>
+        {% for equipamento in equipamentos %}
+            <li>{{ equipamento.nome }} - {{ equipamento.descricao }}</li>
+        {% empty %}
+            <li>Nenhum equipamento cadastrado.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

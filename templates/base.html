@@ -1,0 +1,173 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <title>Sistema de Gestão de EPI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'colaboradores/colaboradores.css' %}">
+    <style>
+        #astro-fundo {
+            position: fixed;
+            left: 0; top: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            transition: background 2s;
+            background: linear-gradient(to top, #ffe066 0%, #ffb347 100%);
+        }
+        .anim-scale {
+            transition: transform 0.2s;
+        }
+        .anim-scale:active, .anim-scale:focus, .anim-scale.anim-hover {
+            transform: scale(1.08);
+        }
+        .anim-btn {
+            transition: box-shadow 0.2s, background 0.2s;
+        }
+        .anim-btn:active, .anim-btn:focus, .anim-btn.anim-hover {
+            box-shadow: 0 0 12px 2px #ffe06680;
+            background: #ffe066;
+        }
+        .anim-shake {
+            animation: shake 0.4s;
+        }
+        @keyframes shake {
+            0% { transform: translateX(0);}
+            20% { transform: translateX(-5px);}
+            40% { transform: translateX(5px);}
+            60% { transform: translateX(-5px);}
+            80% { transform: translateX(5px);}
+            100% { transform: translateX(0);}
+        }
+        .anim-pop {
+            animation: pop 0.3s;
+        }
+        @keyframes pop {
+            0% { transform: scale(1);}
+            50% { transform: scale(1.15);}
+            100% { transform: scale(1);}
+        }
+        .anim-glow {
+            animation: glow 1.2s infinite alternate;
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 0px 0px #ffe066;}
+            to { box-shadow: 0 0 16px 4px #ffe066;}
+        }
+    </style>
+</head>
+<body style="background: transparent;">
+    <div id="astro-fundo"></div>
+    <div class="d-flex" style="min-height: 100vh;">
+        <nav class="bg-dark text-white p-3 shadow" style="width: 240px; min-height: 100vh;">
+            <div class="text-center mb-4">
+                <img src="{% static 'colaboradores/user.png' %}" alt="Photo" class="rounded-circle border border-3 border-light anim-scale" width="90">
+                <div class="mt-2">
+                    <span id="user-name" style="cursor:pointer; font-weight:600;" class="anim-scale anim-glow">Example User</span>
+                    <div id="user-menu" class="bg-light text-dark p-2 mt-2 rounded shadow-sm" style="display:none;">
+                        <p class="mb-0">User Settings</p>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav flex-column gap-2">
+                <li class="nav-item"><a href="{% url 'colaboradores:listar' %}" class="nav-link text-white anim-btn">👷 Colaboradores</a></li>
+                <li class="nav-item"><a href="{% url 'equipamentos:index' %}" class="nav-link text-white anim-btn">🦺 Equipamentos</a></li>
+                <li class="nav-item"><a href="{% url 'emprestimos:listar_emprestimos' %}" class="nav-link text-white anim-btn">📋 Controle de EPI</a></li>
+                <li class="nav-item"><a href="{% url 'colaboradores:relatorio' %}" class="nav-link text-white anim-btn">📑 Relatórios</a></li>
+            </ul>
+        </nav>
+        <main class="flex-fill p-4" style="background: transparent;">
+            <div class="container rounded shadow-sm p-4 mt-3 mb-4" style="background: transparent;">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} fade-message anim-pop">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(function() {
+                        document.querySelectorAll('.fade-message').forEach(function(el) {
+                            el.style.transition = 'opacity 0.5s';
+                            el.style.opacity = 0;
+                            setTimeout(function() { el.remove(); }, 500);
+                        });
+                    }, 3000);
+                });
+            </script>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.anim-btn, button, .btn').forEach(function(el){
+                el.addEventListener('mouseenter', function(){ el.classList.add('anim-hover'); });
+                el.addEventListener('mouseleave', function(){ el.classList.remove('anim-hover'); });
+                el.addEventListener('mousedown', function(){ el.classList.add('anim-pop'); });
+                el.addEventListener('mouseup', function(){ el.classList.remove('anim-pop'); });
+            });
+            document.querySelectorAll('input, textarea, select').forEach(function(el){
+                el.addEventListener('focus', function(){ el.classList.add('anim-scale'); });
+                el.addEventListener('blur', function(){ el.classList.remove('anim-scale'); });
+            });
+            document.querySelectorAll('form').forEach(function(form){
+                form.addEventListener('submit', function(e){
+                    var invalid = form.querySelectorAll(':invalid');
+                    if (invalid.length) {
+                        invalid.forEach(function(el){ el.classList.add('anim-shake'); });
+                        setTimeout(function(){
+                            invalid.forEach(function(el){ el.classList.remove('anim-shake'); });
+                        }, 400);
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+
+        function gradienteSuaveDiaNoite(t) {
+            var diaTop = [255, 224, 102];
+            var diaBase = [135, 206, 235];
+            var noiteTop = [58, 28, 113];
+            var noiteBase = [26, 26, 46];
+
+            function lerp(a, b, t) {
+                return Math.round(a + (b - a) * t);
+            }
+            function rgbToHex(r, g, b) {
+                return "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+            }
+
+            var top = rgbToHex(
+                lerp(diaTop[0], noiteTop[0], t),
+                lerp(diaTop[1], noiteTop[1], t),
+                lerp(diaTop[2], noiteTop[2], t)
+            );
+            var base = rgbToHex(
+                lerp(diaBase[0], noiteBase[0], t),
+                lerp(diaBase[1], noiteBase[1], t),
+                lerp(diaBase[2], noiteBase[2], t)
+            );
+            return `linear-gradient(to top, ${top} 0%, ${base} 100%)`;
+        }
+
+        (function() {
+            var fundo = document.getElementById('astro-fundo');
+            var tempoTotal = 18;
+            function animarFundo() {
+                var agora = Date.now() / 1000;
+                var ciclo = (agora % (2*tempoTotal)) / (2*tempoTotal);
+                var tFundo = ciclo < 0.5
+                    ? Math.abs(Math.sin(Math.PI * ciclo * 2)) * 0.5
+                    : 0.5 + Math.abs(Math.sin(Math.PI * (ciclo - 0.5) * 2)) * 0.5;
+                fundo.style.background = gradienteSuaveDiaNoite(tFundo);
+                requestAnimationFrame(animarFundo);
+            }
+            document.addEventListener('DOMContentLoaded', function() {
+                animarFundo();
+            });
+        })();
+    </script>
+</body>
+</html>

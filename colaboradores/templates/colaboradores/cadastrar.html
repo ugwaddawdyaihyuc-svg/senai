@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">{% if form.instance.pk %}Editar{% else %}Cadastrar{% endif %} Colaborador</h2>
+
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+        </div>
+    {% endif %}
+    <div class="col-md-6">
+    {{ form.nome.label_tag }}
+    {{ form.nome }}
+    {% if form.nome.errors %}<div class="text-danger small">{{ form.nome.errors }}</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+    {{ form.cpf.label_tag }}
+    {{ form.cpf }}
+    {% if form.cpf.errors %}<div class="text-danger small">{{ form.cpf.errors }}</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+    {{ form.cargo.label_tag }}
+    {{ form.cargo }}
+    {% if form.cargo.errors %}<div class="text-danger small">{{ form.cargo.errors }}</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+    {{ form.setor.label_tag }}
+    {{ form.setor }}
+    {% if form.setor.errors %}<div class="text-danger small">{{ form.setor.errors }}</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+    {{ form.telefone.label_tag }}
+    {{ form.telefone }}
+    {% if form.telefone.errors %}<div class="text-danger small">{{ form.telefone.errors }}</div>{% endif %}
+    </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $('#id_cpf').mask('000.000.000-00');
+        $('#id_telefone').mask('(00) 00000-0000');
+    });
+</script>
+    <div class="col-md-6">
+
+        {{ form.email.label_tag }}
+    {{ form.email }}
+    {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors }}</div>{% endif %}
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">{% if form.instance.pk %}Salvar{% else %}Cadastrar{% endif %}</button>
+        <a href="{% url 'colaboradores:listar' %}" class="btn btn-secondary ms-2">Voltar para a lista</a>
+    </div>
+</form>
+{% endblock %}

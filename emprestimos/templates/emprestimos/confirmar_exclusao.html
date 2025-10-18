@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Confirmar Exclusão</h2>
+<div class="alert alert-warning">Tem certeza que deseja excluir este empréstimo?</div>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger">Confirmar</button>
+  <a href="{% url 'emprestimos:listar' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

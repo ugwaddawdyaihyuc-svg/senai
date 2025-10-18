@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Controle de EPI (Empréstimos)</h2>
+  <a href="{% url 'emprestimos:cadastrar' %}" class="btn btn-success">Cadastrar Empréstimo</a>
+</div>
+<form method="post" action="" class="mb-3 d-flex align-items-end gap-2">
+  {% csrf_token %}
+  <div>
+    <label class="form-label mb-0">Selecione o empréstimo</label>
+    <select name="emprestimo_id" class="form-select">
+      <option value="">Escolha...</option>
+      {% for emprestimo in emprestimos %}
+        <option value="{{ emprestimo.id }}">{{ emprestimo.colaborador.nome|slice:':25' }} - {{ emprestimo.equipamento.nome|slice:':25' }} ({{ emprestimo.data_prevista_devolucao }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label mb-0">Novo prazo</label>
+    <input type="date" name="novo_prazo" class="form-control" required>
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Renovar Prazo</button>
+</form>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Colaborador</th>
+      <th>Equipamento</th>
+      <th>Data do Empréstimo</th>
+      <th>Data Prevista Devolução</th>
+      <th>Status</th>
+      <th>Alterar Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for emprestimo in emprestimos %}
+    <tr>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Nome completo" data-bs-content="{{ emprestimo.colaborador.nome }}">
+          {% if emprestimo.colaborador.nome|length > 25 %}
+            {{ emprestimo.colaborador.nome|slice:":25" }}...
+          {% else %}
+            {{ emprestimo.colaborador.nome }}
+          {% endif %}
+        </a>
+      </td>
+      <td>
+        <a tabindex="0" role="button" data-bs-toggle="popover" data-bs-trigger="focus" title="Equipamento completo" data-bs-content="{{ emprestimo.equipamento.nome }}">
+          {% if emprestimo.equipamento.nome|length > 25 %}
+            {{ emprestimo.equipamento.nome|slice:":25" }}...
+          {% else %}
+            {{ emprestimo.equipamento.nome }}
+          {% endif %}
+        </a>
+      </td>
+  <td>{{ emprestimo.data_emprestimo|date:'d/m/Y' }}</td>
+      <td>{{ emprestimo.data_prevista_devolucao|date:'d/m/Y' }}</td>
+      <td>
+        <form method="post" action="" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="alterar_status" value="{{ emprestimo.id }}">
+          <select name="novo_status_{{ emprestimo.id }}" class="form-select form-select-sm d-inline-block w-auto status-select" style="min-width:120px; border:none; background:transparent; color:inherit; padding:0;" onchange="this.form.submit()">
+            <option value="emprestado" {% if emprestimo.status == 'emprestado' %}selected{% endif %}>Emprestado</option>
+            <option value="em_uso" {% if emprestimo.status == 'em_uso' %}selected{% endif %}>Em Uso</option>
+            <option value="fornecido" {% if emprestimo.status == 'fornecido' %}selected{% endif %}>Fornecido</option>
+            <option value="devolvido" {% if emprestimo.status == 'devolvido' %}selected{% endif %}>Devolvido</option>
+          </select>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="devolver" value="{{ emprestimo.id }}">
+          <button type="submit" class="btn btn-sm btn-success">Devolver</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+    popoverTriggerList.forEach(function (popoverTriggerEl) {
+      new bootstrap.Popover(popoverTriggerEl);
+    });
+  });
+</script>
+{% endblock %}
